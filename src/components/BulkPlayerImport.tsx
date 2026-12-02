@@ -238,7 +238,7 @@ export function BulkPlayerImport({ categorySettings, onImportComplete, createdBy
       </div>
 
       <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
-        <DialogContent className="max-w-5xl max-h-[85vh] overflow-hidden flex flex-col">
+        <DialogContent className="max-w-5xl max-h-[calc(100dvh-2rem)] overflow-hidden flex flex-col">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-4">
               <span>Preview Import Data</span>

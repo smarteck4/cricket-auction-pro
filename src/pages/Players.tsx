@@ -222,7 +222,7 @@ export default function Players() {
 
       {/* Player Detail Modal */}
       <Dialog open={!!selectedPlayer} onOpenChange={open => !open && setSelectedPlayer(null)}>
-        <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto glass-strong border-0 mx-4">
+        <DialogContent className="max-w-2xl max-h-[calc(100dvh-2rem)] overflow-y-auto glass-strong border-0 mx-4">
           {selectedPlayer && (
             <>
               <DialogHeader>
