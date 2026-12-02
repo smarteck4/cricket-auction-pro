@@ -26,6 +26,7 @@ export type Database = {
           points_after: number | null
           points_before: number | null
         }
+        ComputedFields: never
         Insert: {
           amount?: number | null
           created_at?: string
@@ -73,6 +74,7 @@ export type Database = {
           owner_id: string
           player_id: string
         }
+        ComputedFields: never
         Insert: {
           bid_amount: number
           created_at?: string | null
@@ -113,6 +115,7 @@ export type Database = {
           min_required: number
           updated_at: string | null
         }
+        ComputedFields: never
         Insert: {
           base_price?: number
           category: Database["public"]["Enums"]["player_category"]
@@ -145,6 +148,7 @@ export type Database = {
           timer_started_at: string | null
           updated_at: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string | null
           created_by?: string | null
@@ -204,6 +208,7 @@ export type Database = {
           runs_scored: number
           wicket_type: string | null
         }
+        ComputedFields: never
         Insert: {
           ball_number: number
           batsman_id?: string | null
@@ -279,6 +284,7 @@ export type Database = {
           total_runs: number
           total_wickets: number
         }
+        ComputedFields: never
         Insert: {
           batting_team_id: string
           bowling_team_id: string
@@ -338,6 +344,7 @@ export type Database = {
           squad_role: string | null
           team_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -395,6 +402,7 @@ export type Database = {
           venue_id: string | null
           winner_id: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string | null
           format: Database["public"]["Enums"]["match_format"]
@@ -487,6 +495,7 @@ export type Database = {
           updated_at: string | null
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           captain_id?: string | null
           created_at?: string | null
@@ -544,6 +553,7 @@ export type Database = {
           team_id: string
           wickets_taken: number
         }
+        ComputedFields: never
         Insert: {
           balls_faced?: number
           catches?: number
@@ -631,6 +641,7 @@ export type Database = {
           updated_at: string | null
           wickets: number | null
         }
+        ComputedFields: never
         Insert: {
           age: number
           auction_status?: Database["public"]["Enums"]["auction_status"] | null
@@ -694,6 +705,7 @@ export type Database = {
           id: string
           updated_at: string | null
         }
+        ComputedFields: never
         Insert: {
           avatar_url?: string | null
           created_at?: string | null
@@ -726,6 +738,7 @@ export type Database = {
           text_color: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           dark_background_color?: string | null
           font_family?: string | null
@@ -762,6 +775,7 @@ export type Database = {
           name: string
           sort_order: number
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -786,6 +800,7 @@ export type Database = {
           owner_id: string
           player_id: string
         }
+        ComputedFields: never
         Insert: {
           bought_price: number
           created_at?: string | null
@@ -832,6 +847,7 @@ export type Database = {
           updated_at: string | null
           wins: number
         }
+        ComputedFields: never
         Insert: {
           created_at?: string | null
           draws?: number
@@ -890,6 +906,7 @@ export type Database = {
           updated_at: string | null
           venue: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string | null
           end_date: string
@@ -922,6 +939,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           id?: string
           role?: Database["public"]["Enums"]["app_role"]
@@ -943,6 +961,7 @@ export type Database = {
           id: string
           name: string
         }
+        ComputedFields: never
         Insert: {
           capacity?: number | null
           city: string
@@ -968,7 +987,7 @@ export type Database = {
     Functions: {
       close_bid_atomic: { Args: { p_auction_id: string }; Returns: Json }
       get_owner_id: { Args: { _user_id: string }; Returns: string }
-      get_server_time: { Args: never; Returns: string }
+      get_server_time: { Args: Record<PropertyKey, never>; Returns: string }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
