@@ -14,7 +14,36 @@ export function PlayerCard({
 }: PlayerCardProps) {
   const isBowler = player.player_role === 'bowler' || player.player_role === 'all_rounder';
   const isBatsman = player.player_role === 'batsman' || player.player_role === 'all_rounder' || player.player_role === 'wicket_keeper';
-  return <Card className="overflow-hidden card-shadow hover:card-shadow-lg transition-all duration-300 cursor-pointer group" onClick={onClick}>
+  const activateCard = () => onClick?.();
+
+  return <Card
+      role={onClick ? 'button' : undefined}
+      tabIndex={onClick ? 0 : undefined}
+      aria-label={onClick ? `View ${player.name} details` : undefined}
+      aria-haspopup={onClick ? 'dialog' : undefined}
+      aria-keyshortcuts={onClick ? 'Enter Space' : undefined}
+      className="overflow-hidden card-shadow hover:card-shadow-lg transition-all duration-300 cursor-pointer group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+      onClick={(event) => {
+        if (!onClick) return;
+        event.currentTarget.focus({ preventScroll: true });
+        activateCard();
+      }}
+      onKeyDown={(event) => {
+        if (!onClick) return;
+        if (event.key === 'Enter' && !event.repeat) {
+          event.preventDefault();
+          activateCard();
+        } else if (event.key === ' ') {
+          event.preventDefault();
+        }
+      }}
+      onKeyUp={(event) => {
+        if (onClick && event.key === ' ') {
+          event.preventDefault();
+          activateCard();
+        }
+      }}
+    >
       <CardContent className="p-0">
         <div className="relative">
           {player.profile_picture_url ? <img src={player.profile_picture_url} alt={player.name} className="w-full h-48 group-hover:scale-105 transition-transform duration-300 border-0 object-contain" /> : <div className="w-full h-48 bg-muted flex items-center justify-center">
