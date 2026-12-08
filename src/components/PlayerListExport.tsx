@@ -7,6 +7,7 @@ import { useToast } from '@/hooks/use-toast';
 import { Player, PlayerCategory, CATEGORY_LABELS, ROLE_LABELS } from '@/lib/types';
 import { Download, FileSpreadsheet, Users } from 'lucide-react';
 import * as XLSX from '@e965/xlsx';
+import { neutralizeSpreadsheetFormulas } from '@/lib/csv-safety';
 interface PlayerListExportProps {
   teamName?: string;
 }
@@ -109,7 +110,7 @@ export function PlayerListExport({
       'Bowling Average': p.bowling_average,
       'Economy Rate': p.economy_rate
     }));
-    const ws = XLSX.utils.json_to_sheet(data);
+    const ws = XLSX.utils.json_to_sheet(data.map(neutralizeSpreadsheetFormulas));
     const csv = XLSX.utils.sheet_to_csv(ws);
     const blob = new Blob([csv], {
       type: 'text/csv;charset=utf-8;'

@@ -1,4 +1,7 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
+import { validateImageDataUrl } from "../_shared/cloudinary-image-validation.ts";
+
+const MAX_REQUEST_BODY_BYTES = 7 * 1024 * 1024;
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -19,6 +22,45 @@ function sanitizeCredential(value: string | undefined): string {
     .replace(/^["']+|["']+$/g, "");
 }
 
+async function readLimitedJson(req: Request): Promise<Record<string, unknown>> {
+  const reader = req.body?.getReader();
+  if (!reader) throw new Error("Invalid request body");
+
+  const chunks: Uint8Array[] = [];
+  let totalBytes = 0;
+  while (true) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    if (!value) continue;
+    totalBytes += value.byteLength;
+    if (totalBytes > MAX_REQUEST_BODY_BYTES) {
+      await reader.cancel();
+      throw new RangeError("Request body too large");
+    }
+    chunks.push(value);
+  }
+
+  const bodyBytes = new Uint8Array(totalBytes);
+  let offset = 0;
+  for (const chunk of chunks) {
+    bodyBytes.set(chunk, offset);
+    offset += chunk.byteLength;
+  }
+
+  const parsed: unknown = JSON.parse(new TextDecoder().decode(bodyBytes));
+  if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+    throw new Error("Invalid request body");
+  }
+  return parsed as Record<string, unknown>;
+}
+
+function jsonResponse(body: Record<string, unknown>, status: number): Response {
+  return new Response(JSON.stringify(body), {
+    status,
+    headers: { ...corsHeaders, "Content-Type": "application/json" },
+  });
+}
+
 async function sha1Hex(message: string): Promise<string> {
   const data = new TextEncoder().encode(message);
   const hashBuffer = await crypto.subtle.digest("SHA-1", data);
@@ -30,6 +72,11 @@ async function sha1Hex(message: string): Promise<string> {
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") {
     return new Response(null, { headers: corsHeaders });
+  }
+
+  const contentLength = Number(req.headers.get("Content-Length"));
+  if (Number.isFinite(contentLength) && contentLength > MAX_REQUEST_BODY_BYTES) {
+    return jsonResponse({ error: "Image request is too large" }, 413);
   }
 
   try {
@@ -78,8 +125,23 @@ Deno.serve(async (req) => {
       });
     }
 
-    const { file, folder = "players", action = "upload", public_id: publicIdToDelete } =
-      await req.json();
+    let requestBody: Record<string, unknown>;
+    try {
+      requestBody = await readLimitedJson(req);
+    } catch (error) {
+      const tooLarge = error instanceof RangeError;
+      return jsonResponse(
+        { error: tooLarge ? "Image request is too large" : "Invalid request body" },
+        tooLarge ? 413 : 400,
+      );
+    }
+
+    const {
+      file,
+      folder = "players",
+      action = "upload",
+      public_id: publicIdToDelete,
+    } = requestBody;
 
     // Deletion path: remove an existing asset from Cloudinary.
     if (action === "destroy") {
@@ -120,11 +182,15 @@ Deno.serve(async (req) => {
       });
     }
 
-    if (!file || typeof file !== "string") {
-      return new Response(JSON.stringify({ error: "No image provided" }), {
-        status: 400,
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
-      });
+    const validation = validateImageDataUrl(file);
+    if (!validation.ok) {
+      const status = validation.reason === "size" ? 413 : 400;
+      const message = validation.reason === "type"
+        ? "Unsupported image type"
+        : validation.reason === "size"
+        ? "Image exceeds the 5MB limit"
+        : "Invalid image data";
+      return jsonResponse({ error: message }, status);
     }
 
     const timestamp = Math.round(Date.now() / 1000).toString();
