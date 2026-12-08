@@ -50,6 +50,13 @@
       "when": 1794093660222,
       "tag": "0006_site_theme_background_colors",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1796744990850,
+      "tag": "0007_limit_public_reads_to_signed_in_roles",
+      "breakpoints": true
     }
   ]
 }
